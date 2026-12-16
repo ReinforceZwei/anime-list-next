@@ -10,6 +10,7 @@ Rewrite of the original [anime-list](https://github.com/ReinforceZwei/anime-list
 - **Real-time sync** — changes from any device appear instantly via PocketBase subscriptions, no page refresh needed
 - **Tags & ratings** — organise records with custom tags; add comments and star ratings
 - **Import / Export** — back up or migrate your full watchlist as a JSON file
+- **新番** — browse the current season from 長門番堂 as cover cards and add a matched title in one click
 - **Single Docker image** — frontend is embedded in the server binary; one container, no separate web server
 
 ## Tech Stack
@@ -45,6 +46,14 @@ services:
 ```
 
 Then open `http://localhost:8090`.
+
+`go run` applies new PocketBase migrations automatically. A compiled binary, including this Docker image, does not. After upgrading an existing `pb_data` volume to a version that adds collections, run migrations once:
+
+```sh
+docker compose run --entrypoint /app/server anime-list migrate up
+```
+
+The image entrypoint always starts `serve`, so the entrypoint has to be replaced for that one command. A local binary is `./server migrate up`.
 
 Data is persisted in `./pb_data`. Back this directory up regularly.
 
@@ -100,6 +109,7 @@ Creating a superuser is optional for normal app use — it's only needed if you 
 | `TMDB_API_KEY` | Yes | — | TMDb v3 API key (backend-only, never exposed to clients) |
 | `DISABLE_REGISTER` | No | `false` | When `true`, blocks new registrations once the first user exists |
 | `PB_PORT` | No | `8090` | Port the server listens on |
+| `SEASON_SYNC_ENABLED` | No | on | Set to `false` to stop the daily 04:30 Hong Kong season sync. Logged-in users can still refresh a season by hand |
 
 ## Development
 

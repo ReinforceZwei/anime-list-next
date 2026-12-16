@@ -15,7 +15,7 @@ cp .env.example .env  # or create manually
 # Run in development (auto-migrate enabled when launched via go run)
 go run . serve
 
-# Run tests (none yet)
+# Run tests
 go test ./...
 ```
 
@@ -80,6 +80,12 @@ Field naming convention: `lowerCamelCase` — matches the JavaScript client.
 - `POST /api/import` — upserts from `ExportData`; tag IDs inside the file are reference keys, not PocketBase IDs
 - Upsert logic: records with `tmdbId` matched by `(tmdbMediaType, tmdbId, tmdbSeasonNumber)`; records without by `customName`
 - Import runs in a single transaction (`e.App.RunInTransaction`)
+
+### Season sync
+
+- Package `seasons/` fetches 長門番堂, stores `seasons` / `seasonEntries` / `seasonRuns`, and remembers a manual TMDb match in `seasonMatchMemory` by Bangumi id
+- Daily cron is `30 4 * * *` in `Asia/Hong_Kong` (04:30 HKT). `SEASON_SYNC_ENABLED=false` disables the cron only
+- `go run` applies migrations. A compiled binary needs `./server migrate up` (Docker: `docker compose run --entrypoint /app/server anime-list migrate up`)
 
 ## Key Files
 

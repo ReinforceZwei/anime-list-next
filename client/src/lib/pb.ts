@@ -9,6 +9,9 @@ export const Collections = {
   LastUpdates: 'lastUpdates',
   UserPreferences: 'userPreferences',
   AuditLogs: 'auditLogs',
+  Seasons: 'seasons',
+  SeasonEntries: 'seasonEntries',
+  SeasonRuns: 'seasonRuns',
 } as const
 
 export type CollectionName = (typeof Collections)[keyof typeof Collections]

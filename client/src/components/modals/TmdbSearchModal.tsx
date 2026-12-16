@@ -39,8 +39,19 @@ import { useAnimeMutation } from '@/hooks/useAnimeMutation'
 import { useAnimeList } from '@/hooks/useAnimeList'
 import type { TmdbSearchItem } from '@/types/tmdb'
 
+export type TmdbPick = {
+  tmdbId: number
+  tmdbMediaType: 'tv' | 'movie'
+  tmdbSeasonNumber?: number
+}
+
 type TmdbSearchInnerProps =
-  | { mode?: 'create'; onSaved?: (id: string) => void }
+  | {
+      mode?: 'create'
+      initialQuery?: string
+      onSaved?: (id: string) => void
+      onPicked?: (pick: TmdbPick) => void
+    }
   | {
       mode: 'link'
       animeId: string
@@ -74,8 +85,9 @@ export function TmdbSearchModal({
       : null
   const animeId = linkProps?.animeId ?? null
   const onSaved = innerProps.onSaved
+  const onPicked = 'onPicked' in innerProps ? innerProps.onPicked : undefined
 
-  const [query, setQuery] = useState(linkProps?.initialQuery ?? '')
+  const [query, setQuery] = useState(innerProps.initialQuery ?? '')
   const [debounced] = useDebouncedValue(query, 400)
   const [selected, setSelected] = useState<TmdbSearchItem | null>(null)
   const [mobileView, setMobileView] = useState<'search' | 'detail'>('search')
@@ -140,6 +152,31 @@ export function TmdbSearchModal({
       inputRef.current?.focus()
     }, 100)
   }, [])
+
+  function handleCreate(
+    tmdbId: number,
+    tmdbMediaType: 'tv' | 'movie',
+    tmdbSeasonNumber?: number,
+  ) {
+    onPicked?.({ tmdbId, tmdbMediaType, tmdbSeasonNumber })
+    const already =
+      tmdbMediaType === 'movie'
+        ? exists('movie', tmdbId)
+        : exists('tv', tmdbId, tmdbSeasonNumber)
+    if (already) {
+      if (onPicked) context.closeAll()
+      return
+    }
+    createMutation.mutate(
+      { tmdbId, tmdbMediaType, tmdbSeasonNumber },
+      {
+        onSuccess: (record) => {
+          onSaved?.(record.id)
+          if (onPicked) context.closeAll()
+        },
+      },
+    )
+  }
 
   function handleLink(
     tmdbId: number,
@@ -435,6 +472,16 @@ export function TmdbSearchModal({
                   >
                     連結
                   </Button>
+                ) : movieExists && onPicked ? (
+                  <Button
+                    size="xs"
+                    variant="light"
+                    mt={4}
+                    w="fit-content"
+                    onClick={() => handleCreate(detail.id, 'movie')}
+                  >
+                    使用此配對
+                  </Button>
                 ) : movieExists ? (
                   <ExistsBadge />
                 ) : (
@@ -445,12 +492,7 @@ export function TmdbSearchModal({
                     mt={4}
                     w="fit-content"
                     loading={createMutation.isPending}
-                    onClick={() =>
-                      createMutation.mutate(
-                        { tmdbId: detail.id, tmdbMediaType: 'movie' },
-                        { onSuccess: (record) => onSaved?.(record.id) },
-                      )
-                    }
+                    onClick={() => handleCreate(detail.id, 'movie')}
                   >
                     建立紀錄
                   </Button>
@@ -503,6 +545,16 @@ export function TmdbSearchModal({
                         >
                           連結
                         </Button>
+                      ) : seasonExistsMap.get(season.season_number) && onPicked ? (
+                        <Button
+                          size="xs"
+                          variant="light"
+                          onClick={() =>
+                            handleCreate(detail.id, 'tv', season.season_number)
+                          }
+                        >
+                          使用此配對
+                        </Button>
                       ) : seasonExistsMap.get(season.season_number) ? (
                         <ExistsBadge />
                       ) : (
@@ -517,14 +569,7 @@ export function TmdbSearchModal({
                           }
                           disabled={createMutation.isPending}
                           onClick={() =>
-                            createMutation.mutate(
-                              {
-                                tmdbId: detail.id,
-                                tmdbMediaType: 'tv',
-                                tmdbSeasonNumber: season.season_number,
-                              },
-                              { onSuccess: (record) => onSaved?.(record.id) },
-                            )
+                            handleCreate(detail.id, 'tv', season.season_number)
                           }
                         >
                           加入
