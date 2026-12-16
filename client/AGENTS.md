@@ -82,6 +82,7 @@ src/
 - Routes are file-based under `src/routes/`; `routeTree.gen.ts` is auto-generated — **never edit it manually**
 - Auth-required pages live under `src/routes/_auth/` (prefixed layout route `_auth.tsx` handles redirect)
 - To add a new page, create `src/routes/mypage.tsx` and export `Route` via `createFileRoute`; the route registers automatically on next `npm run dev`
+- 新番 lives at `src/routes/_auth/seasons/`. It reads `seasons`, `seasonEntries`, and `seasonRuns` from PocketBase; only the server writes those collections
 
 ### Types
 

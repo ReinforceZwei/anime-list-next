@@ -15,6 +15,8 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AuthIndexRouteImport } from './routes/_auth/index'
 import { Route as AuthTmdbRouteImport } from './routes/_auth/tmdb'
+import { Route as AuthSeasonsIndexRouteImport } from './routes/_auth/seasons/index'
+import { Route as AuthSeasonsSeasonKeyRouteImport } from './routes/_auth/seasons/$seasonKey'
 
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
@@ -45,6 +47,16 @@ const AuthTmdbRoute = AuthTmdbRouteImport.update({
   path: '/tmdb',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthSeasonsIndexRoute = AuthSeasonsIndexRouteImport.update({
+  id: '/seasons/',
+  path: '/seasons/',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthSeasonsSeasonKeyRoute = AuthSeasonsSeasonKeyRouteImport.update({
+  id: '/seasons/$seasonKey',
+  path: '/seasons/$seasonKey',
+  getParentRoute: () => AuthRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthIndexRoute
@@ -52,6 +64,8 @@ export interface FileRoutesByFullPath {
   '/logout': typeof LogoutRoute
   '/register': typeof RegisterRoute
   '/tmdb': typeof AuthTmdbRoute
+  '/seasons/$seasonKey': typeof AuthSeasonsSeasonKeyRoute
+  '/seasons/': typeof AuthSeasonsIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -59,6 +73,8 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/tmdb': typeof AuthTmdbRoute
   '/': typeof AuthIndexRoute
+  '/seasons/$seasonKey': typeof AuthSeasonsSeasonKeyRoute
+  '/seasons': typeof AuthSeasonsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -68,12 +84,28 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/_auth/tmdb': typeof AuthTmdbRoute
   '/_auth/': typeof AuthIndexRoute
+  '/_auth/seasons/$seasonKey': typeof AuthSeasonsSeasonKeyRoute
+  '/_auth/seasons/': typeof AuthSeasonsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/logout' | '/register' | '/tmdb'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/logout'
+    | '/register'
+    | '/tmdb'
+    | '/seasons/$seasonKey'
+    | '/seasons/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/logout' | '/register' | '/tmdb' | '/'
+  to:
+    | '/login'
+    | '/logout'
+    | '/register'
+    | '/tmdb'
+    | '/'
+    | '/seasons/$seasonKey'
+    | '/seasons'
   id:
     | '__root__'
     | '/_auth'
@@ -82,6 +114,8 @@ export interface FileRouteTypes {
     | '/register'
     | '/_auth/tmdb'
     | '/_auth/'
+    | '/_auth/seasons/$seasonKey'
+    | '/_auth/seasons/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -135,17 +169,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthTmdbRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/seasons/': {
+      id: '/_auth/seasons/'
+      path: '/seasons'
+      fullPath: '/seasons/'
+      preLoaderRoute: typeof AuthSeasonsIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/seasons/$seasonKey': {
+      id: '/_auth/seasons/$seasonKey'
+      path: '/seasons/$seasonKey'
+      fullPath: '/seasons/$seasonKey'
+      preLoaderRoute: typeof AuthSeasonsSeasonKeyRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
 interface AuthRouteChildren {
   AuthTmdbRoute: typeof AuthTmdbRoute
   AuthIndexRoute: typeof AuthIndexRoute
+  AuthSeasonsSeasonKeyRoute: typeof AuthSeasonsSeasonKeyRoute
+  AuthSeasonsIndexRoute: typeof AuthSeasonsIndexRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthTmdbRoute: AuthTmdbRoute,
   AuthIndexRoute: AuthIndexRoute,
+  AuthSeasonsSeasonKeyRoute: AuthSeasonsSeasonKeyRoute,
+  AuthSeasonsIndexRoute: AuthSeasonsIndexRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

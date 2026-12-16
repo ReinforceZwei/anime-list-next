@@ -4,11 +4,13 @@ import { modals } from '@/lib/modalStack'
 import {
   IconHistory,
   IconInfoCircle,
+  IconList,
   IconLogout,
   IconMenu2,
   IconMoon,
   IconRefresh,
   IconSettings,
+  IconSparkles,
   IconSun,
   IconTag,
 } from '@tabler/icons-react'
@@ -43,6 +45,18 @@ export default function AppMenu() {
         </ActionIcon>
       </Menu.Target>
       <Menu.Dropdown>
+        <Menu.Item
+          leftSection={<IconList size="1em" />}
+          onClick={() => navigate({ to: '/' })}
+        >
+          清單
+        </Menu.Item>
+        <Menu.Item
+          leftSection={<IconSparkles size="1em" />}
+          onClick={() => navigate({ to: '/seasons' })}
+        >
+          新番
+        </Menu.Item>
         <Menu.Item
           leftSection={<IconRefresh size="1em" />}
           onClick={handleRefresh}

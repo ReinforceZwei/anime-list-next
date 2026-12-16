@@ -17,12 +17,13 @@ import (
 	"github.com/getsentry/sentry-go"
 	"github.com/joho/godotenv"
 
-	auditlog "github.com/ReinforceZwei/pocketbase-audit-log"
 	"github.com/ReinforceZwei/anime-list-next/server/config"
 	"github.com/ReinforceZwei/anime-list-next/server/hooks"
 	"github.com/ReinforceZwei/anime-list-next/server/middlewares"
 	_ "github.com/ReinforceZwei/anime-list-next/server/migrations"
 	"github.com/ReinforceZwei/anime-list-next/server/routes"
+	"github.com/ReinforceZwei/anime-list-next/server/seasons"
+	auditlog "github.com/ReinforceZwei/pocketbase-audit-log"
 )
 
 func init() {
@@ -144,6 +145,8 @@ func main() {
 	if err != nil {
 		log.Fatal("Failed to initialize TMDb client: ", err)
 	}
+
+	seasons.Register(app, cfg)
 
 	importExportRoutes := routes.NewImportExportRoutes()
 	versionRoutes := routes.NewVersionRoutes(version, commit, date)
