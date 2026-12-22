@@ -151,6 +151,7 @@ func main() {
 	importExportRoutes := routes.NewImportExportRoutes()
 	versionRoutes := routes.NewVersionRoutes(version, commit, date)
 	anibtRoutes := routes.NewAnibtRoutes(app, tmdbRoutes, version, commit)
+	bangumiRoutes := routes.NewBangumiRoutes(app, version, commit)
 
 	sentryMiddleware := middlewares.NewSentryMiddleware()
 
@@ -160,6 +161,7 @@ func main() {
 		importExportRoutes.Register(se)
 		versionRoutes.Register(se)
 		anibtRoutes.Register(se)
+		bangumiRoutes.Register(se)
 		if dsn != "" {
 			sentryMiddleware.Register(se)
 		}

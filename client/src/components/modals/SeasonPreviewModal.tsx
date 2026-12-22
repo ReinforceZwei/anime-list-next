@@ -175,6 +175,7 @@ export function SeasonPreviewModal({
         const current =
           cached ??
           (await pb.collection<AnimeRecord>(Collections.Animes).getOne(animeId))
+        if (!current) throw new Error('找不到剛建立的紀錄')
         const tags = current.tags ?? []
         if (!tags.includes(tag.id)) {
           const record = await pb

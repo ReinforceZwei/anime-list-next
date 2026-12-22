@@ -6,17 +6,24 @@ import { getDisplayTitle } from '@/lib/animeUtils'
 
 export default function InfoCardTmdbButton() {
   const { anime, hasTmdbId } = useInfoCard()
+  const tmdbMediaType =
+    anime?.tmdbMediaType === 'tv' || anime?.tmdbMediaType === 'movie'
+      ? anime.tmdbMediaType
+      : null
+  const canShowTmdb = hasTmdbId && !!anime?.tmdbId && !!tmdbMediaType
+  const bangumiId = anime?.bangumiId || null
 
-  if (!hasTmdbId || !anime?.tmdbId || !anime?.tmdbMediaType) return null
+  if (!canShowTmdb && !bangumiId) return null
 
   function handleClick() {
-    if (!anime?.tmdbId || !anime?.tmdbMediaType) return
+    if (!anime) return
     modals.openContextModal({
       modal: 'tmdbMetadata',
-      title: 'TMDb 詳細資料',
+      title: '詳細資料',
       innerProps: {
-        tmdbId: anime.tmdbId,
-        tmdbMediaType: anime.tmdbMediaType,
+        tmdbId: canShowTmdb ? anime.tmdbId : undefined,
+        tmdbMediaType: canShowTmdb ? tmdbMediaType : undefined,
+        bangumiId: bangumiId ?? undefined,
         title: getDisplayTitle(anime),
         tmdbSeasonNumber: anime.tmdbSeasonNumber,
       },
@@ -24,14 +31,14 @@ export default function InfoCardTmdbButton() {
   }
 
   return (
-    <Tooltip label="TMDb 詳細資料" withArrow events={{ hover: true, focus: true, touch: false }}>
+    <Tooltip label="詳細資料" withArrow events={{ hover: true, focus: true, touch: false }}>
       <ActionIcon
         radius="xl"
         size="lg"
         variant="filled"
         color="teal"
         onClick={handleClick}
-        aria-label="TMDb 詳細資料"
+        aria-label="詳細資料"
       >
         <IconDatabase size="1em" />
       </ActionIcon>

@@ -115,7 +115,6 @@ export default function AnimeCard({
       <InfoCard.Content>
         <InfoCard.ActionGroup>
           <InfoCard.HistoryButton />
-          <InfoCard.BangumiButton />
           <InfoCard.TmdbButton />
           <InfoCard.EditButton />
         </InfoCard.ActionGroup>

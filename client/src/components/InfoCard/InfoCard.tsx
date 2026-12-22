@@ -16,7 +16,6 @@ import InfoCardDateTime from './InfoCardDateTime'
 import InfoCardTextSection from './InfoCardTextSection'
 import InfoCardQuickActions from './InfoCardQuickActions'
 import InfoCardRelatedSeasons from './InfoCardRelatedSeasons'
-import InfoCardBangumiButton from './InfoCardBangumiButton'
 import InfoCardTmdbButton from './InfoCardTmdbButton'
 import InfoCardHistoryButton from './InfoCardHistoryButton'
 import styles from './InfoCard.module.css'
@@ -84,7 +83,6 @@ InfoCard.DateTime = InfoCardDateTime
 InfoCard.TextSection = InfoCardTextSection
 InfoCard.QuickActions = InfoCardQuickActions
 InfoCard.RelatedSeasons = InfoCardRelatedSeasons
-InfoCard.BangumiButton = InfoCardBangumiButton
 InfoCard.TmdbButton = InfoCardTmdbButton
 InfoCard.HistoryButton = InfoCardHistoryButton
 

@@ -410,7 +410,7 @@ export function TmdbSearchModal({
                 onClick={() => {
                   mantineModals.openContextModal({
                     modal: 'tmdbMetadata',
-                    title: 'TMDb 詳細資料',
+                    title: '詳細資料',
                     innerProps: {
                       tmdbId: detail.id,
                       tmdbMediaType: detail.mediaType,
