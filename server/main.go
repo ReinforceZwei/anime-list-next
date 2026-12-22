@@ -17,12 +17,12 @@ import (
 	"github.com/getsentry/sentry-go"
 	"github.com/joho/godotenv"
 
-	auditlog "github.com/ReinforceZwei/pocketbase-audit-log"
 	"github.com/ReinforceZwei/anime-list-next/server/config"
 	"github.com/ReinforceZwei/anime-list-next/server/hooks"
 	"github.com/ReinforceZwei/anime-list-next/server/middlewares"
 	_ "github.com/ReinforceZwei/anime-list-next/server/migrations"
 	"github.com/ReinforceZwei/anime-list-next/server/routes"
+	auditlog "github.com/ReinforceZwei/pocketbase-audit-log"
 )
 
 func init() {
@@ -124,6 +124,9 @@ func main() {
 				if mediaType := e.Record.GetString("tmdbMediaType"); mediaType != "" {
 					meta["tmdbMediaType"] = mediaType
 				}
+				if bangumiID := e.Record.GetInt("bangumiId"); bangumiID != 0 {
+					meta["bangumiId"] = bangumiID
+				}
 				return meta
 			case "tags":
 				meta := map[string]any{}
@@ -147,6 +150,7 @@ func main() {
 
 	importExportRoutes := routes.NewImportExportRoutes()
 	versionRoutes := routes.NewVersionRoutes(version, commit, date)
+	anibtRoutes := routes.NewAnibtRoutes(app, tmdbRoutes, version, commit)
 
 	sentryMiddleware := middlewares.NewSentryMiddleware()
 
@@ -155,6 +159,7 @@ func main() {
 		tmdbRoutes.Register(se)
 		importExportRoutes.Register(se)
 		versionRoutes.Register(se)
+		anibtRoutes.Register(se)
 		if dsn != "" {
 			sentryMiddleware.Register(se)
 		}

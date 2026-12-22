@@ -38,6 +38,7 @@ type ExportAnimeRecord struct {
 	Comment          string   `json:"comment"`
 	Remark           string   `json:"remark"`
 	Tags             []string `json:"tags"`
+	BangumiID        *int     `json:"bangumiId,omitempty"`
 	Created          string   `json:"created"`
 	Updated          string   `json:"updated"`
 }
@@ -102,6 +103,10 @@ func (r *ImportExportRoutes) exportHandler(e *core.RequestEvent) error {
 
 	exportAnimes := make([]ExportAnimeRecord, 0, len(animeRecords))
 	for _, a := range animeRecords {
+		var bangumiID *int
+		if id := a.GetInt("bangumiId"); id != 0 {
+			bangumiID = &id
+		}
 		exportAnimes = append(exportAnimes, ExportAnimeRecord{
 			TmdbID:           a.GetInt("tmdbId"),
 			TmdbSeasonNumber: a.GetInt("tmdbSeasonNumber"),
@@ -117,6 +122,7 @@ func (r *ImportExportRoutes) exportHandler(e *core.RequestEvent) error {
 			Comment:          a.GetString("comment"),
 			Remark:           a.GetString("remark"),
 			Tags:             a.GetStringSlice("tags"),
+			BangumiID:        bangumiID,
 			Created:          a.GetString("created"),
 			Updated:          a.GetString("updated"),
 		})
@@ -265,6 +271,9 @@ func (r *ImportExportRoutes) importHandler(e *core.RequestEvent) error {
 			record.Set("comment", anime.Comment)
 			record.Set("remark", anime.Remark)
 			record.Set("tags", remappedTags)
+			if anime.BangumiID != nil {
+				record.Set("bangumiId", *anime.BangumiID)
+			}
 			// Use SetRaw to override autodate
 			if anime.Created != "" {
 				record.SetRaw("created", anime.Created)

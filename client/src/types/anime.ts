@@ -13,7 +13,12 @@ export interface TagRecord extends RecordModel {
 }
 
 export type SortableField =
-  'completedAt' | 'startedAt' | 'updated' | 'created' | 'rating'
+  | 'completedAt'
+  | 'startedAt'
+  | 'updated'
+  | 'created'
+  | 'rating'
+  | 'bangumiId'
 
 export interface SectionDef {
   key: string
@@ -36,6 +41,20 @@ export type WallpaperConfig =
 
 export const DEFAULT_WALLPAPER_CONFIG: WallpaperConfig = { type: 'default' }
 
+export interface SeasonBrowserConfig {
+  view: 'grid' | 'list'
+  groupBy: 'weekday' | 'none'
+  sortBy: 'premiereDate' | 'rating' | 'title'
+  sortOrder: 'asc' | 'desc'
+}
+
+export const DEFAULT_SEASON_BROWSER: SeasonBrowserConfig = {
+  view: 'grid',
+  groupBy: 'weekday',
+  sortBy: 'premiereDate',
+  sortOrder: 'asc',
+}
+
 export interface UIConfig {
   pageTitle?: string
   /** Show built-in quick-action buttons (status transitions) on the InfoCard. Default: true */
@@ -43,6 +62,8 @@ export interface UIConfig {
   /** Enable glassmorphism (frosted glass) effect on cards, menus and buttons. Default: false */
   glassmorphism?: boolean
   wallpaper?: WallpaperConfig
+  /** Display options for the /season browser. */
+  seasonBrowser?: SeasonBrowserConfig
 }
 
 export const DEFAULT_UI_CONFIG: UIConfig = {
@@ -163,6 +184,8 @@ export interface UserPreferencesRecord extends RecordModel {
   actionButtons?: ActionButton[] | null // user-defined action buttons
   uiConfig?: UIConfig
   wallpaper?: string // PocketBase file field
+  /** When true (the default), adding from /season also attaches a season tag. */
+  attachSeasonTag?: boolean
 }
 
 export interface AnimeRecord extends RecordModel {
@@ -184,6 +207,8 @@ export interface AnimeRecord extends RecordModel {
   comment?: string
   remark?: string
   tags?: string[]
+  /** Bangumi subject id, stored when the record is created from the season browser. */
+  bangumiId?: number
   created: string
   updated: string
 }

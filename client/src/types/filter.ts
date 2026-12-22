@@ -15,6 +15,7 @@ export type FilterableField =
   | 'created'
   | 'updated'
   | 'tags'
+  | 'bangumiId'
 
 // ---- Operators ----
 

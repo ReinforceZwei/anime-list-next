@@ -32,6 +32,21 @@ export function AboutModal({ title, modalProps }: ContextModalProps) {
         >
           GitHub
         </Anchor>
+        <Text size="xs" c="dimmed" ta="center">
+          季度資料來自{' '}
+          <Anchor href="https://anibt.net" target="_blank" rel="noopener noreferrer">
+            AniBT
+          </Anchor>
+          。Bangumi 與 TMDb 的對應使用{' '}
+          <Anchor
+            href="https://github.com/bangumi-data/bangumi-data"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            bangumi-data
+          </Anchor>
+          （CC BY 4.0）。
+        </Text>
       </Stack>
     </Modal>
   )

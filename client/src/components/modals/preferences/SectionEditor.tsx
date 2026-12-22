@@ -41,6 +41,7 @@ const SORT_FIELD_OPTIONS: { value: SortableField; label: string }[] = [
   { value: 'rating', label: '評分' },
   { value: 'startedAt', label: '開始日期' },
   { value: 'completedAt', label: '完成日期' },
+  { value: 'bangumiId', label: 'Bangumi ID' },
 ]
 
 export function SectionEditor({ sections, onChange }: SectionEditorProps) {
