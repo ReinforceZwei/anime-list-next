@@ -6,3 +6,15 @@
     saturate(var(--glass-saturate));
   border: var(--glass-border);
 }
+
+.accountItem {
+  align-items: center;
+  padding-block: 8px;
+}
+
+.accountItem :global(.mantine-Menu-itemLabel) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}

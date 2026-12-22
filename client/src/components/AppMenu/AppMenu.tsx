@@ -1,4 +1,10 @@
-import { ActionIcon, Menu, useMantineColorScheme } from '@mantine/core'
+import {
+  ActionIcon,
+  Avatar,
+  Menu,
+  Text,
+  useMantineColorScheme,
+} from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { modals } from '@/lib/modalStack'
 import {
@@ -17,6 +23,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import classes from './AppMenu.module.css'
 import glass from '@/components/Glass.module.css'
+import { pb } from '@/lib/pb'
+import { useAuthRecord } from '@/hooks/useAuthRecord'
 
 export default function AppMenu() {
   const { colorScheme, toggleColorScheme } = useMantineColorScheme()
@@ -29,8 +37,27 @@ export default function AppMenu() {
     notifications.show({ message: '資料已重新整理', color: 'teal' })
   }
 
+  const user = useAuthRecord()
+  const displayName =
+    (typeof user?.name === 'string' && user.name.trim()) ||
+    (typeof user?.email === 'string' && user.email) ||
+    '使用者'
+  const email = typeof user?.email === 'string' ? user.email : ''
+  const avatarUrl =
+    user && typeof user.avatar === 'string' && user.avatar
+      ? pb.files.getURL(user, user.avatar)
+      : null
+
+  function openPreferences(initialTab?: string) {
+    modals.openContextModal({
+      modal: 'preferences',
+      title: '偏好設定',
+      innerProps: initialTab ? { initialTab } : {},
+    })
+  }
+
   return (
-    <Menu classNames={{ dropdown: classes.dropdown }}>
+    <Menu width={240} classNames={{ dropdown: classes.dropdown }}>
       <Menu.Target>
         <ActionIcon
           variant="white"
@@ -44,6 +71,30 @@ export default function AppMenu() {
         </ActionIcon>
       </Menu.Target>
       <Menu.Dropdown>
+        <Menu.Item
+          className={classes.accountItem}
+          leftSection={
+            <Avatar
+              src={avatarUrl}
+              name={displayName}
+              color="initials"
+              radius="xl"
+              size={36}
+              alt=""
+            />
+          }
+          onClick={() => openPreferences('account')}
+        >
+          <Text size="sm" fw={600} truncate>
+            {displayName}
+          </Text>
+          {email && email !== displayName && (
+            <Text size="xs" c="dimmed" truncate>
+              {email}
+            </Text>
+          )}
+        </Menu.Item>
+        <Menu.Divider />
         <Menu.Item
           leftSection={<IconRefresh size="1em" />}
           onClick={handleRefresh}
@@ -90,13 +141,7 @@ export default function AppMenu() {
         </Menu.Item>
         <Menu.Item
           leftSection={<IconSettings size="1em" />}
-          onClick={() =>
-            modals.openContextModal({
-              modal: 'preferences',
-              title: '偏好設定',
-              innerProps: {},
-            })
-          }
+          onClick={() => openPreferences()}
         >
           設定
         </Menu.Item>

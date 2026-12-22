@@ -16,6 +16,7 @@ import {
   IconDownload,
   IconSettings,
   IconSection,
+  IconUser,
 } from '@tabler/icons-react'
 import { useUserPreferences } from '@/hooks/useUserPreferences'
 import { useUserPreferencesMutation } from '@/hooks/useUserPreferencesMutation'
@@ -27,18 +28,30 @@ import { DEFAULT_UI_CONFIG } from '@/types/anime'
 import { GeneralTab } from '@/components/modals/preferences/GeneralTab'
 import { InterfaceTab } from '@/components/modals/preferences/InterfaceTab'
 import { ImportExportTab } from '@/components/modals/preferences/ImportExportTab'
+import { AccountTab } from '@/components/modals/preferences/AccountTab'
 
 export function PreferencesModal({
   context,
   id,
   title,
   modalProps,
-}: ContextModalProps) {
+  innerProps,
+}: ContextModalProps<{ initialTab?: string }>) {
   const { data: prefs, isLoading } = useUserPreferences()
   const { saveMutation } = useUserPreferencesMutation()
   const wallpaper = useWallpaperUpload()
 
-  const [activeTab, setActiveTab] = useState<string | null>('general')
+  const requestedTab =
+    innerProps.initialTab === 'account' ? 'account' : 'general'
+  const [activeTab, setActiveTab] = useState<string | null>(requestedTab)
+  const [wasOpened, setWasOpened] = useState(modalProps.opened)
+
+  if (modalProps.opened !== wasOpened) {
+    setWasOpened(modalProps.opened)
+    if (modalProps.opened) {
+      setActiveTab(requestedTab)
+    }
+  }
 
   const form = useForm({
     initialValues: {
@@ -105,6 +118,12 @@ export function PreferencesModal({
               <Tabs.List mb="md">
                 <Scroller>
                   <Tabs.Tab
+                    value="account"
+                    leftSection={<IconUser size="1em" />}
+                  >
+                    帳號
+                  </Tabs.Tab>
+                  <Tabs.Tab
                     value="general"
                     leftSection={<IconSettings size="1em" />}
                   >
@@ -136,6 +155,10 @@ export function PreferencesModal({
                   </Tabs.Tab>
                 </Scroller>
               </Tabs.List>
+
+              <Tabs.Panel value="account">
+                <AccountTab key={modalProps.opened ? 'open' : 'closed'} />
+              </Tabs.Panel>
 
               <Tabs.Panel value="general">
                 <GeneralTab form={form} />
@@ -172,26 +195,28 @@ export function PreferencesModal({
             </Tabs>
           </form>
         </Modal.Body>
-        <Group
-          justify="flex-end"
-          p="md"
-          wrap="nowrap"
-          style={{
-            borderTop: form.isDirty()
-              ? '1px solid var(--mantine-color-default-border)'
-              : '1px solid transparent',
-            transition: 'border-color 200ms ease',
-          }}
-        >
-          <Button
-            type="submit"
-            form="preferences-form"
-            loading={saveMutation.isPending}
-            disabled={!form.isDirty()}
+        {activeTab !== 'account' && (
+          <Group
+            justify="flex-end"
+            p="md"
+            wrap="nowrap"
+            style={{
+              borderTop: form.isDirty()
+                ? '1px solid var(--mantine-color-default-border)'
+                : '1px solid transparent',
+              transition: 'border-color 200ms ease',
+            }}
           >
-            儲存
-          </Button>
-        </Group>
+            <Button
+              type="submit"
+              form="preferences-form"
+              loading={saveMutation.isPending}
+              disabled={!form.isDirty()}
+            >
+              儲存
+            </Button>
+          </Group>
+        )}
       </Modal.Content>
     </Modal.Root>
   )

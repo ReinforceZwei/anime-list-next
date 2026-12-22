@@ -12,6 +12,14 @@ export interface TagRecord extends RecordModel {
   updated: string
 }
 
+export interface UserRecord extends RecordModel {
+  email: string
+  emailVisibility: boolean
+  verified: boolean
+  name: string
+  avatar: string
+}
+
 export type SortableField =
   | 'completedAt'
   | 'startedAt'
