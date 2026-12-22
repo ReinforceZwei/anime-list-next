@@ -6,7 +6,7 @@ import type { UIConfig } from '@/types/anime'
 import { pb } from '@/lib/pb'
 
 interface GeneralTabProps {
-  form: UseFormReturnType<{ uiConfig: UIConfig }>
+  form: UseFormReturnType<{ uiConfig: UIConfig; attachSeasonTag: boolean }>
 }
 
 export function GeneralTab({ form }: GeneralTabProps) {
@@ -29,6 +29,12 @@ export function GeneralTab({ form }: GeneralTabProps) {
         {...form.getInputProps('uiConfig.showBuiltInActions', {
           type: 'checkbox',
         })}
+      />
+      <Switch
+        label="加入季度標籤"
+        description="從季度新番加入動畫時，自動加上該季度的標籤（例如 2026秋）"
+        labelPosition="left"
+        {...form.getInputProps('attachSeasonTag', { type: 'checkbox' })}
       />
       <Anchor
         href={pbAdminUrl}

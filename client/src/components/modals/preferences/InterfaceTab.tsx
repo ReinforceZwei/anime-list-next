@@ -26,6 +26,7 @@ interface InterfaceTabProps {
     uiConfig: UIConfig
     sections: SectionDef[]
     actionButtons: ActionButton[]
+    attachSeasonTag: boolean
   }>
   wallpaper: ReturnType<typeof useWallpaperUpload>
 }

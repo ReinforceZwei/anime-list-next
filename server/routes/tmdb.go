@@ -11,6 +11,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	tmdb "github.com/cyruzin/golang-tmdb"
+	"golang.org/x/sync/singleflight"
 )
 
 const (
@@ -47,6 +48,7 @@ type MovieDetailResponse struct {
 type TmdbRoutes struct {
 	client *tmdb.Client
 	app    core.App
+	sf     singleflight.Group
 }
 
 func NewTmdbRoutes(app core.App, apiKey string) (*TmdbRoutes, error) {
@@ -124,6 +126,34 @@ func (r *TmdbRoutes) setCached(cacheKey string, mediaType string, tvStatus strin
 	if err := r.app.Save(existing); err != nil {
 		r.app.Logger().Error("failed to update cache record", "cacheKey", cacheKey, "error", err)
 	}
+}
+
+// TVDetails returns raw TMDb TV details, using the same cache key as
+// GET /api/tmdb/detail so a season-page lookup and a later detail view share it.
+func (r *TmdbRoutes) TVDetails(id int) (*tmdb.TVDetails, error) {
+	if r == nil || r.client == nil || id <= 0 {
+		return nil, fmt.Errorf("tmdb client unavailable")
+	}
+	const lang = "zh-TW"
+	cacheKey := fmt.Sprintf("tv:%d:%s", id, lang)
+	v, err, _ := r.sf.Do(cacheKey, func() (any, error) {
+		if cached, ok := r.getCached(cacheKey); ok {
+			var tv tmdb.TVDetails
+			if err := json.Unmarshal(cached, &tv); err == nil && tv.ID != 0 {
+				return &tv, nil
+			}
+		}
+		tv, err := r.client.GetTVDetails(id, map[string]string{"language": lang})
+		if err != nil {
+			return nil, err
+		}
+		r.setCached(cacheKey, "tv", tv.Status, tv)
+		return tv, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return v.(*tmdb.TVDetails), nil
 }
 
 func (r *TmdbRoutes) Register(se *core.ServeEvent) {

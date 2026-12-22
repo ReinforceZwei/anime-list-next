@@ -10,6 +10,13 @@ Rewrite of the original [anime-list](https://github.com/ReinforceZwei/anime-list
 - **Real-time sync** — changes from any device appear instantly via PocketBase subscriptions, no page refresh needed
 - **Tags & ratings** — organise records with custom tags; add comments and star ratings
 - **Import / Export** — back up or migrate your full watchlist as a JSON file
+- **New-season browser** — browse the current AniBT season chart and add a show to the watchlist in one confirmation step
+
+## Data sources
+
+Season charts are loaded from [AniBT](https://anibt.net) (`GET /api/seasons/anime`) through the backend. The browser does not call AniBT directly.
+
+Bangumi subject ids are mapped to TMDb with a snapshot of [bangumi-data](https://github.com/bangumi-data/bangumi-data) `dist/data.json`, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The copy embedded in the server is pinned to commit [`111b53de5a5848552bb87ee8cd3f5229317e5fd4`](https://github.com/bangumi-data/bangumi-data/commit/111b53de5a5848552bb87ee8cd3f5229317e5fd4) (2026-12-12). After startup the server refreshes that snapshot in the background and keeps the last good copy if the download fails; startup does not wait on the network.
 - **Single Docker image** — frontend is embedded in the server binary; one container, no separate web server
 
 ## Tech Stack

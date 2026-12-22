@@ -23,6 +23,7 @@ export interface ExportAnimeRecord {
   comment: string
   remark: string
   tags: string[]
+  bangumiId?: number
 }
 
 export interface ExportData {

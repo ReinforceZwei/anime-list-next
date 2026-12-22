@@ -45,6 +45,7 @@ export function PreferencesModal({
       uiConfig: { ...DEFAULT_UI_CONFIG, ...prefs?.uiConfig },
       sections: prefs?.sections ?? [],
       actionButtons: prefs?.actionButtons ?? [],
+      attachSeasonTag: prefs?.attachSeasonTag !== false,
     },
   })
 

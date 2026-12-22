@@ -11,15 +11,19 @@ import {
   ScrollArea,
   Spoiler,
   Stack,
+  Tabs,
   Text,
 } from '@mantine/core'
 import type { ContextModalProps } from '@/lib/modalStack'
 import { useTmdbDetail } from '@/hooks/useTmdb'
+import { useBangumiSubject } from '@/hooks/useBangumiSubject'
 import type { TmdbTvDetailResult, TmdbMovieDetailResult } from '@/types/tmdb'
+import type { BangumiSubject } from '@/types/bangumi'
 
 interface TmdbMetadataInnerProps extends Record<string, unknown> {
-  tmdbId: number
-  tmdbMediaType: 'tv' | 'movie'
+  tmdbId?: number
+  tmdbMediaType?: 'tv' | 'movie'
+  bangumiId?: number
   title: string
   tmdbSeasonNumber?: number
 }
@@ -487,13 +491,13 @@ function MovieContent({ data }: { data: TmdbMovieDetailResult }) {
   )
 }
 
-export function TmdbMetadataModal({
-  innerProps,
-  title,
-  modalProps,
-}: ContextModalProps<TmdbMetadataInnerProps>) {
-  const { tmdbId, tmdbMediaType } = innerProps
-
+function TmdbPanel({
+  tmdbId,
+  tmdbMediaType,
+}: {
+  tmdbId: number
+  tmdbMediaType: 'tv' | 'movie'
+}) {
   const { data, isFetching } = useTmdbDetail(tmdbMediaType, tmdbId)
 
   if (isFetching) {
@@ -518,74 +522,235 @@ export function TmdbMetadataModal({
     data.mediaType === 'tv' ? data.original_name : data.original_title
 
   return (
+    <Stack gap="md" p={4}>
+      <Group gap="md" align="flex-start" wrap="nowrap">
+        {posterSrc && (
+          <Image
+            src={posterSrc}
+            alt={displayTitle}
+            w={90}
+            radius="sm"
+            style={{ flexShrink: 0 }}
+          />
+        )}
+        <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
+          <Text fw={700} size="lg" style={{ lineHeight: 1.2 }}>
+            {displayTitle}
+          </Text>
+          {displayOriginalTitle && displayOriginalTitle !== displayTitle && (
+            <Text size="sm" c="dimmed">
+              {displayOriginalTitle}
+            </Text>
+          )}
+          {data.tagline && (
+            <Text size="sm" fs="italic" c="dimmed">
+              {data.tagline}
+            </Text>
+          )}
+          {data.genres?.length > 0 && (
+            <Group gap={4} mt={4}>
+              {data.genres.map((g) => (
+                <Badge key={g.id} size="sm" variant="light">
+                  {g.name}
+                </Badge>
+              ))}
+            </Group>
+          )}
+          <Anchor
+            href={`https://www.themoviedb.org/${data.mediaType}/${data.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            size="xs"
+            c="dimmed"
+            mt={2}
+          >
+            themoviedb.org ↗
+          </Anchor>
+        </Stack>
+      </Group>
+
+      {data.overview && (
+        <>
+          <Divider label="劇情簡介" labelPosition="left" />
+          <Spoiler maxHeight={80} showLabel="展開" hideLabel="收起">
+            <Text size="sm">{data.overview}</Text>
+          </Spoiler>
+        </>
+      )}
+
+      {data.mediaType === 'tv' ? (
+        <TvContent data={data} />
+      ) : (
+        <MovieContent data={data} />
+      )}
+    </Stack>
+  )
+}
+
+function BangumiPanel({ bangumiId }: { bangumiId: number }) {
+  const { data, isFetching, error } = useBangumiSubject(bangumiId)
+
+  if (isFetching) {
+    return (
+      <Center h={200}>
+        <Loader />
+      </Center>
+    )
+  }
+
+  if (!data) {
+    return (
+      <Center h={200}>
+        <Text c="dimmed">
+          {error instanceof Error ? error.message : '無法載入 Bangumi 資料'}
+        </Text>
+      </Center>
+    )
+  }
+
+  return <BangumiContent data={data} />
+}
+
+function BangumiContent({ data }: { data: BangumiSubject }) {
+  const displayTitle = data.nameCn || data.name
+  return (
+    <Stack gap="md" p={4}>
+      <Group gap="md" align="flex-start" wrap="nowrap">
+        {data.image && (
+          <Image
+            src={data.image}
+            alt={displayTitle}
+            w={90}
+            radius="sm"
+            style={{ flexShrink: 0 }}
+          />
+        )}
+        <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
+          <Text fw={700} size="lg" style={{ lineHeight: 1.2 }}>
+            {displayTitle}
+          </Text>
+          {data.name && data.name !== displayTitle && (
+            <Text size="sm" c="dimmed">
+              {data.name}
+            </Text>
+          )}
+          <Group gap={6}>
+            {data.platform && (
+              <Badge size="sm" variant="light">
+                {data.platform}
+              </Badge>
+            )}
+            {data.nsfw && (
+              <Badge size="sm" color="red" variant="light">
+                限制級
+              </Badge>
+            )}
+          </Group>
+          <Anchor
+            href={`https://bgm.tv/subject/${data.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            size="xs"
+            c="dimmed"
+            mt={2}
+          >
+            bgm.tv ↗
+          </Anchor>
+        </Stack>
+      </Group>
+
+      {data.nsfw && (
+        <Text size="sm" c="dimmed">
+          此條目在 Bangumi 標為限制級，公開頁面可能無法開啟。
+        </Text>
+      )}
+
+      {data.summary && (
+        <>
+          <Divider label="簡介" labelPosition="left" />
+          <Spoiler maxHeight={80} showLabel="展開" hideLabel="收起">
+            <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
+              {data.summary}
+            </Text>
+          </Spoiler>
+        </>
+      )}
+
+      <DataList orientation="horizontal" size="sm" gap={6} labelWidth={120}>
+        <DataList.Item>
+          <DataList.ItemLabel>放送日期</DataList.ItemLabel>
+          <DataList.ItemValue>{data.date || '—'}</DataList.ItemValue>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>話數</DataList.ItemLabel>
+          <DataList.ItemValue>
+            {data.episodes > 0 ? `${data.episodes} 話` : '—'}
+          </DataList.ItemValue>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>Bangumi 評分</DataList.ItemLabel>
+          <DataList.ItemValue>
+            {data.score > 0
+              ? `★ ${data.score.toFixed(1)}（${data.ratingTotal.toLocaleString()} 人）`
+              : '—'}
+            {data.rank > 0 ? ` · 排名 ${data.rank}` : ''}
+          </DataList.ItemValue>
+        </DataList.Item>
+      </DataList>
+
+      {data.tags.length > 0 && (
+        <>
+          <Divider label="標籤" labelPosition="left" />
+          <Group gap={6}>
+            {data.tags.map((tag) => (
+              <Badge key={tag} size="sm" variant="outline">
+                {tag}
+              </Badge>
+            ))}
+          </Group>
+        </>
+      )}
+    </Stack>
+  )
+}
+
+export function TmdbMetadataModal({
+  innerProps,
+  title,
+  modalProps,
+}: ContextModalProps<TmdbMetadataInnerProps>) {
+  const tmdbId = innerProps.tmdbId ?? null
+  const tmdbMediaType = innerProps.tmdbMediaType ?? null
+  const bangumiId = innerProps.bangumiId ?? null
+  const hasTmdb = !!tmdbId && !!tmdbMediaType
+  const hasBangumi = !!bangumiId
+  const defaultTab = hasTmdb ? 'tmdb' : 'bangumi'
+
+  return (
     <Modal title={title} size="xl" {...modalProps}>
       <ScrollArea>
-        <Stack gap="md" p={4}>
-          {/* Header */}
-          <Group gap="md" align="flex-start" wrap="nowrap">
-            {posterSrc && (
-              <Image
-                src={posterSrc}
-                alt={displayTitle}
-                w={90}
-                radius="sm"
-                style={{ flexShrink: 0 }}
-              />
-            )}
-            <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
-              <Text fw={700} size="lg" style={{ lineHeight: 1.2 }}>
-                {displayTitle}
-              </Text>
-              {displayOriginalTitle &&
-                displayOriginalTitle !== displayTitle && (
-                  <Text size="sm" c="dimmed">
-                    {displayOriginalTitle}
-                  </Text>
-                )}
-              {data.tagline && (
-                <Text size="sm" fs="italic" c="dimmed">
-                  {data.tagline}
-                </Text>
-              )}
-              {data.genres?.length > 0 && (
-                <Group gap={4} mt={4}>
-                  {data.genres.map((g) => (
-                    <Badge key={g.id} size="sm" variant="light">
-                      {g.name}
-                    </Badge>
-                  ))}
-                </Group>
-              )}
-              <Anchor
-                href={`https://www.themoviedb.org/${data.mediaType}/${data.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                size="xs"
-                c="dimmed"
-                mt={2}
-              >
-                themoviedb.org ↗
-              </Anchor>
-            </Stack>
-          </Group>
-
-          {/* Overview */}
-          {data.overview && (
-            <>
-              <Divider label="劇情簡介" labelPosition="left" />
-              <Spoiler maxHeight={80} showLabel="展開" hideLabel="收起">
-                <Text size="sm">{data.overview}</Text>
-              </Spoiler>
-            </>
-          )}
-
-          {/* Type-specific content */}
-          {data.mediaType === 'tv' ? (
-            <TvContent data={data} />
-          ) : (
-            <MovieContent data={data} />
-          )}
-        </Stack>
+        {hasTmdb && hasBangumi ? (
+          <Tabs defaultValue={defaultTab}>
+            <Tabs.List mb="sm">
+              <Tabs.Tab value="tmdb">TMDb</Tabs.Tab>
+              <Tabs.Tab value="bangumi">Bangumi</Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panel value="tmdb">
+              <TmdbPanel tmdbId={tmdbId} tmdbMediaType={tmdbMediaType} />
+            </Tabs.Panel>
+            <Tabs.Panel value="bangumi">
+              <BangumiPanel bangumiId={bangumiId} />
+            </Tabs.Panel>
+          </Tabs>
+        ) : hasTmdb ? (
+          <TmdbPanel tmdbId={tmdbId} tmdbMediaType={tmdbMediaType} />
+        ) : hasBangumi ? (
+          <BangumiPanel bangumiId={bangumiId} />
+        ) : (
+          <Center h={200}>
+            <Text c="dimmed">沒有可顯示的資料</Text>
+          </Center>
+        )}
       </ScrollArea>
     </Modal>
   )

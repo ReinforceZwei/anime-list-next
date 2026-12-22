@@ -8,6 +8,7 @@ import { TmdbMetadataModal } from './TmdbMetadataModal'
 import { ManageTagsModal } from './ManageTagsModal'
 import { TagFormModal } from './TagFormModal'
 import { PreferencesModal } from './PreferencesModal'
+import { SeasonPreviewModal } from './SeasonPreviewModal'
 
 export const modals = {
   about: AboutModal,
@@ -20,4 +21,5 @@ export const modals = {
   manageTags: ManageTagsModal,
   tagForm: TagFormModal,
   preferences: PreferencesModal,
+  seasonPreview: SeasonPreviewModal,
 }

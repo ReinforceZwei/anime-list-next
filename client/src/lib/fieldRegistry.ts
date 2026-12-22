@@ -148,6 +148,12 @@ export const ANIME_FIELDS: AnimeFieldMeta[] = [
     label: 'TMDb 季數',
     type: 'number',
   },
+  {
+    field: 'bangumiId',
+    label: 'Bangumi ID',
+    type: 'number',
+    operators: NUMBER_OPERATORS,
+  },
   // Date fields
   {
     field: 'startedAt',

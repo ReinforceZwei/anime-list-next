@@ -76,6 +76,7 @@ export function EditAnimeModal({
       tmdbId: anime.tmdbId ?? null,
       tmdbMediaType: anime.tmdbMediaType ?? '',
       tmdbSeasonNumber: anime.tmdbSeasonNumber ?? null,
+      bangumiId: anime.bangumiId || null,
     },
   })
   function handleSubmit(values: typeof form.values) {
@@ -97,6 +98,7 @@ export function EditAnimeModal({
         tmdbId: values.tmdbId ?? 0,
         tmdbMediaType: values.tmdbMediaType,
         tmdbSeasonNumber: values.tmdbSeasonNumber ?? 0,
+        bangumiId: values.bangumiId ?? 0,
       },
       {
         onSuccess: (record) => {
@@ -340,6 +342,22 @@ export function EditAnimeModal({
                       }
                     />
                   )}
+
+                  <Divider label="Bangumi 資料" labelPosition="left" />
+
+                  <NumberInput
+                    label="Bangumi ID"
+                    placeholder="輸入 Bangumi ID"
+                    min={1}
+                    allowDecimal={false}
+                    value={form.values.bangumiId ?? ''}
+                    onChange={(val) =>
+                      form.setFieldValue(
+                        'bangumiId',
+                        val === '' ? null : Number(val),
+                      )
+                    }
+                  />
                 </Stack>
               </Tabs.Panel>
             </Tabs>

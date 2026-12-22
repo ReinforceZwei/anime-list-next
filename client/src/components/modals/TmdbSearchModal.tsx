@@ -40,7 +40,7 @@ import { useAnimeList } from '@/hooks/useAnimeList'
 import type { TmdbSearchItem } from '@/types/tmdb'
 
 type TmdbSearchInnerProps =
-  | { mode?: 'create'; onSaved?: (id: string) => void }
+  | { mode?: 'create'; initialQuery?: string; onSaved?: (id: string) => void }
   | {
       mode: 'link'
       animeId: string
@@ -74,8 +74,9 @@ export function TmdbSearchModal({
       : null
   const animeId = linkProps?.animeId ?? null
   const onSaved = innerProps.onSaved
+  const initialQuery = innerProps.initialQuery ?? ''
 
-  const [query, setQuery] = useState(linkProps?.initialQuery ?? '')
+  const [query, setQuery] = useState(initialQuery)
   const [debounced] = useDebouncedValue(query, 400)
   const [selected, setSelected] = useState<TmdbSearchItem | null>(null)
   const [mobileView, setMobileView] = useState<'search' | 'detail'>('search')
@@ -409,7 +410,7 @@ export function TmdbSearchModal({
                 onClick={() => {
                   mantineModals.openContextModal({
                     modal: 'tmdbMetadata',
-                    title: 'TMDb 詳細資料',
+                    title: '詳細資料',
                     innerProps: {
                       tmdbId: detail.id,
                       tmdbMediaType: detail.mediaType,

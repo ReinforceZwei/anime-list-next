@@ -2,6 +2,7 @@ import { ActionIcon, Menu, useMantineColorScheme } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { modals } from '@/lib/modalStack'
 import {
+  IconCalendar,
   IconHistory,
   IconInfoCircle,
   IconLogout,
@@ -48,6 +49,12 @@ export default function AppMenu() {
           onClick={handleRefresh}
         >
           重新整理
+        </Menu.Item>
+        <Menu.Item
+          leftSection={<IconCalendar size="1em" />}
+          onClick={() => navigate({ to: '/season' })}
+        >
+          季度新番
         </Menu.Item>
         <Menu.Item
           leftSection={
