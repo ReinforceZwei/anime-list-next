@@ -86,6 +86,7 @@ src/
 ### Types
 
 - All PocketBase record shapes are in `src/types/anime.ts` — extend `RecordModel` from `pocketbase`
+- Plugin-managed `apiKeys` records live in `src/types/apiKey.ts` and keep the plugin's snake_case field names (`expires_at`, `key_prefix`)
 - Field names match the PocketBase schema exactly (`lowerCamelCase`)
 - Status enums: `"planned" | "watching" | "completed" | "dropped" | ""`
 - Download status enums: `"pending" | "downloading" | "downloaded" | ""`

@@ -14,6 +14,7 @@ import {
   IconAdjustments,
   IconClick,
   IconDownload,
+  IconKey,
   IconSettings,
   IconSection,
   IconUser,
@@ -29,6 +30,7 @@ import { GeneralTab } from '@/components/modals/preferences/GeneralTab'
 import { InterfaceTab } from '@/components/modals/preferences/InterfaceTab'
 import { ImportExportTab } from '@/components/modals/preferences/ImportExportTab'
 import { AccountTab } from '@/components/modals/preferences/AccountTab'
+import { ApiKeysTab } from '@/components/modals/preferences/ApiKeysTab'
 
 export function PreferencesModal({
   context,
@@ -42,16 +44,10 @@ export function PreferencesModal({
   const wallpaper = useWallpaperUpload()
 
   const requestedTab =
-    innerProps.initialTab === 'account' ? 'account' : 'general'
+    innerProps.initialTab === 'account' || innerProps.initialTab === 'apiKeys'
+      ? innerProps.initialTab
+      : 'general'
   const [activeTab, setActiveTab] = useState<string | null>(requestedTab)
-  const [wasOpened, setWasOpened] = useState(modalProps.opened)
-
-  if (modalProps.opened !== wasOpened) {
-    setWasOpened(modalProps.opened)
-    if (modalProps.opened) {
-      setActiveTab(requestedTab)
-    }
-  }
 
   const form = useForm({
     initialValues: {
@@ -153,6 +149,12 @@ export function PreferencesModal({
                   >
                     匯入／匯出
                   </Tabs.Tab>
+                  <Tabs.Tab
+                    value="apiKeys"
+                    leftSection={<IconKey size="1em" />}
+                  >
+                    API 金鑰
+                  </Tabs.Tab>
                 </Scroller>
               </Tabs.List>
 
@@ -192,10 +194,14 @@ export function PreferencesModal({
               <Tabs.Panel value="importexport">
                 <ImportExportTab />
               </Tabs.Panel>
+
+              <Tabs.Panel value="apiKeys">
+                <ApiKeysTab />
+              </Tabs.Panel>
             </Tabs>
           </form>
         </Modal.Body>
-        {activeTab !== 'account' && (
+        {activeTab !== 'account' && activeTab !== 'apiKeys' && (
           <Group
             justify="flex-end"
             p="md"

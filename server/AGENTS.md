@@ -60,6 +60,7 @@ Collections (managed by PocketBase migrations):
 - `tags` — user-defined tags referenced by `animeRecords.tags` (relation field)
 - `lastUpdates` — tracks last-write timestamps per user per collection (for sync)
 - `userPreferences` — per-user UI preferences (labels, page title)
+- `apiKeys` — plugin-managed API keys (`pocketbase-api-key-auth`); schema is owned by the plugin
 
 Field naming convention: `lowerCamelCase` — matches the JavaScript client.
 

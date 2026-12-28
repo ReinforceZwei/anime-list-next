@@ -22,6 +22,7 @@ import (
 	"github.com/ReinforceZwei/anime-list-next/server/middlewares"
 	_ "github.com/ReinforceZwei/anime-list-next/server/migrations"
 	"github.com/ReinforceZwei/anime-list-next/server/routes"
+	apikeyauth "github.com/ReinforceZwei/pocketbase-api-key-auth"
 	auditlog "github.com/ReinforceZwei/pocketbase-audit-log"
 )
 
@@ -98,6 +99,10 @@ func main() {
 
 	sseHook := hooks.NewSseHook()
 	sseHook.Register(app)
+
+	// Default global ceiling: list/view/create/update/delete on every collection.
+	// Per-key permissions are unused; omitted/null grants inherit that ceiling.
+	apikeyauth.Register(app, apikeyauth.WithKeyPrefix("ani_"))
 
 	auditlog.Register(app,
 		auditlog.WithWatchedCollections("animes", "tags"),
