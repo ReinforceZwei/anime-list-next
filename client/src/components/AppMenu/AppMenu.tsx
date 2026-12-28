@@ -1,6 +1,7 @@
 import {
   ActionIcon,
   Avatar,
+  Indicator,
   Menu,
   Text,
   useMantineColorScheme,
@@ -9,6 +10,7 @@ import { notifications } from '@mantine/notifications'
 import { modals } from '@/lib/modalStack'
 import {
   IconCalendar,
+  IconDownload,
   IconHistory,
   IconInfoCircle,
   IconLogout,
@@ -25,12 +27,14 @@ import classes from './AppMenu.module.css'
 import glass from '@/components/Glass.module.css'
 import { pb } from '@/lib/pb'
 import { useAuthRecord } from '@/hooks/useAuthRecord'
+import { usePwaUpdate } from '@/lib/pwaUpdate'
 
 export default function AppMenu() {
   const { colorScheme, toggleColorScheme } = useMantineColorScheme()
   const isDark = colorScheme === 'dark'
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const { needRefresh, updateApp } = usePwaUpdate()
 
   async function handleRefresh() {
     await queryClient.refetchQueries()
@@ -58,18 +62,26 @@ export default function AppMenu() {
 
   return (
     <Menu width={240} classNames={{ dropdown: classes.dropdown }}>
-      <Menu.Target>
-        <ActionIcon
-          variant="white"
-          size="lg"
-          radius="xl"
-          className={glass.roundButton}
-          style={(theme) => ({ boxShadow: theme.shadows.md })}
-          aria-label="選單"
-        >
-          <IconMenu2 />
-        </ActionIcon>
-      </Menu.Target>
+      <Indicator
+        disabled={!needRefresh}
+        size={8}
+        offset={3}
+        color="red"
+        aria-hidden
+      >
+        <Menu.Target>
+          <ActionIcon
+            variant="white"
+            size="lg"
+            radius="xl"
+            className={glass.roundButton}
+            style={(theme) => ({ boxShadow: theme.shadows.md })}
+            aria-label={needRefresh ? '選單，有新版本' : '選單'}
+          >
+            <IconMenu2 />
+          </ActionIcon>
+        </Menu.Target>
+      </Indicator>
       <Menu.Dropdown>
         <Menu.Item
           className={classes.accountItem}
@@ -95,6 +107,15 @@ export default function AppMenu() {
           )}
         </Menu.Item>
         <Menu.Divider />
+        {needRefresh && (
+          <Menu.Item
+            leftSection={<IconDownload size="1em" />}
+            color="primary"
+            onClick={updateApp}
+          >
+            更新應用
+          </Menu.Item>
+        )}
         <Menu.Item
           leftSection={<IconRefresh size="1em" />}
           onClick={handleRefresh}

@@ -1,16 +1,14 @@
 import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
-import { registerSW } from 'virtual:pwa-register'
 import * as Sentry from '@sentry/react'
 import {
   tanstackRouterBrowserTracingIntegration,
   reactErrorHandler,
 } from '@sentry/react'
 import { routeTree } from './routeTree.gen'
+import { applyPendingServiceWorkerUpdate } from '@/lib/pwaUpdate'
 import './index.css'
-
-registerSW({ immediate: true })
 
 const router = createRouter({ routeTree })
 
@@ -47,7 +45,11 @@ declare module '@tanstack/react-router' {
 }
 
 const rootElement = document.getElementById('root')!
-if (!rootElement.innerHTML) {
+
+async function startApp() {
+  if (await applyPendingServiceWorkerUpdate()) return
+  if (rootElement.innerHTML) return
+
   const root = ReactDOM.createRoot(rootElement, {
     onUncaughtError: reactErrorHandler(),
     onCaughtError: reactErrorHandler(),
@@ -59,3 +61,5 @@ if (!rootElement.innerHTML) {
     </StrictMode>,
   )
 }
+
+void startApp()

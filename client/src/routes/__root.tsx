@@ -13,6 +13,7 @@ import { theme } from '@/theme'
 import { DatesProvider } from '@mantine/dates'
 import { WallpaperLayer } from '@/components/WallpaperLayer/WallpaperLayer'
 import { GlassmorphismLayer } from '@/components/GlassmorphismLayer/GlassmorphismLayer'
+import { PwaUpdateProvider } from '@/components/PwaUpdateProvider'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-tw'
 import { useEffect } from 'react'
@@ -42,13 +43,15 @@ function RootLayout() {
         <DatesProvider settings={{ locale: 'zh-TW', firstDayOfWeek: 0 }}>
           <ModalStackProvider modals={modals}>
             <Notifications position="top-left" />
-            <WallpaperLayer />
-            <GlassmorphismLayer />
-            <div>
-              <Outlet />
-            </div>
-            <TanStackRouterDevtools />
-            <ReactQueryDevtools buttonPosition="bottom-left" />
+            <PwaUpdateProvider>
+              <WallpaperLayer />
+              <GlassmorphismLayer />
+              <div>
+                <Outlet />
+              </div>
+              <TanStackRouterDevtools />
+              <ReactQueryDevtools buttonPosition="bottom-left" />
+            </PwaUpdateProvider>
           </ModalStackProvider>
         </DatesProvider>
       </MantineProvider>
