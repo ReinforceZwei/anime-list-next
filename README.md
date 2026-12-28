@@ -11,7 +11,7 @@ Rewrite of the original [anime-list](https://github.com/ReinforceZwei/anime-list
 - **Tags & ratings** — organise records with custom tags; add comments and star ratings
 - **Import / Export** — back up or migrate your full watchlist as a JSON file
 - **New-season browser** — browse the current AniBT season chart and add a show to the watchlist in one confirmation step
-- **API keys** — create, rename, expire, disable, and delete personal API keys from Settings; send the key in the `X-API-Key` header
+- **API keys** — authenticate as the key owner with an `X-API-Key` header to list, view, create, update, and delete records
 
 ## Data sources
 
