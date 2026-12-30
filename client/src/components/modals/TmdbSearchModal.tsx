@@ -475,7 +475,11 @@ export function TmdbSearchModal({
                       border: '1px solid var(--mantine-color-default-border)',
                     }}
                   >
-                    <Text size="sm" fw={500} lineClamp={1} style={{ flex: 1 }}>
+                    <Text
+                      size="sm"
+                      fw={500}
+                      style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}
+                    >
                       {season.name}
                     </Text>
                     <Group gap="xs" style={{ flexShrink: 0 }}>
