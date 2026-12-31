@@ -114,12 +114,6 @@ export function PreferencesModal({
               <Tabs.List mb="md">
                 <Scroller>
                   <Tabs.Tab
-                    value="account"
-                    leftSection={<IconUser size="1em" />}
-                  >
-                    帳號
-                  </Tabs.Tab>
-                  <Tabs.Tab
                     value="general"
                     leftSection={<IconSettings size="1em" />}
                   >
@@ -144,10 +138,10 @@ export function PreferencesModal({
                     介面
                   </Tabs.Tab>
                   <Tabs.Tab
-                    value="importexport"
-                    leftSection={<IconDownload size="1em" />}
+                    value="account"
+                    leftSection={<IconUser size="1em" />}
                   >
-                    匯入／匯出
+                    帳號
                   </Tabs.Tab>
                   <Tabs.Tab
                     value="apiKeys"
@@ -155,12 +149,14 @@ export function PreferencesModal({
                   >
                     API 金鑰
                   </Tabs.Tab>
+                  <Tabs.Tab
+                    value="importexport"
+                    leftSection={<IconDownload size="1em" />}
+                  >
+                    匯入／匯出
+                  </Tabs.Tab>
                 </Scroller>
               </Tabs.List>
-
-              <Tabs.Panel value="account">
-                <AccountTab key={modalProps.opened ? 'open' : 'closed'} />
-              </Tabs.Panel>
 
               <Tabs.Panel value="general">
                 <GeneralTab form={form} />
@@ -191,12 +187,16 @@ export function PreferencesModal({
                 <InterfaceTab form={form} wallpaper={wallpaper} />
               </Tabs.Panel>
 
-              <Tabs.Panel value="importexport">
-                <ImportExportTab />
+              <Tabs.Panel value="account">
+                <AccountTab />
               </Tabs.Panel>
 
               <Tabs.Panel value="apiKeys">
                 <ApiKeysTab />
+              </Tabs.Panel>
+
+              <Tabs.Panel value="importexport">
+                <ImportExportTab />
               </Tabs.Panel>
             </Tabs>
           </form>
