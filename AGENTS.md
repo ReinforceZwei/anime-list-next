@@ -21,6 +21,8 @@ cd server && go run . serve
 cd client && npm install && npm run dev
 ```
 
+Local `go run` seeds `dev@example.com` / `devdevdev`. Vite auto-login uses that account against localhost PocketBase when the browser has no session. Set `VITE_DEV_AUTOLOGIN=false` in `client/.env.local` to test the login page. Set `DEV_SEED=false` to skip the seed user.
+
 ## Universal Conventions
 
 - Schema field names use `lowerCamelCase` (aligns with JavaScript/PocketBase JS SDK)
@@ -32,6 +34,7 @@ cd client && npm install && npm run dev
 - `server/.env` holds `TMDB_API_KEY` and `DISABLE_REGISTER` — never commit
 - `client/.env.local` holds `VITE_PB_URL` — never commit
 - TMDB API key is backend-only; never expose it to the client
+- The local seed password is for `go run` / Vite only; production binaries do not create that user
 
 ## JIT Index
 

@@ -85,7 +85,11 @@ func main() {
 		Automigrate: isGoRun,
 	})
 
-	usersHooks := hooks.NewUsersHooks(cfg.DisableRegister)
+	devSeedEmail := ""
+	if isGoRun && cfg.DevSeed {
+		devSeedEmail = cfg.DevSeedEmail
+	}
+	usersHooks := hooks.NewUsersHooks(cfg.DisableRegister, devSeedEmail)
 	usersHooks.Register(app)
 
 	animeHooks, err := hooks.NewAnimesHooks(cfg.TmdbApiKey)
@@ -162,6 +166,11 @@ func main() {
 
 	app.OnServe().BindFunc(func(se *core.ServeEvent) error {
 		log.Printf("anime-list-next server version %s (commit %s, built %s)\n", version, commit, date)
+		if isGoRun && cfg.DevSeed {
+			if err := hooks.SeedDevUser(app, cfg.DevSeedEmail, cfg.DevSeedPassword); err != nil {
+				log.Printf("dev user seed failed: %v", err)
+			}
+		}
 		tmdbRoutes.Register(se)
 		importExportRoutes.Register(se)
 		versionRoutes.Register(se)

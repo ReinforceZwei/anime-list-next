@@ -25,6 +25,8 @@ TMDB_API_KEY=your_tmdb_v3_api_key
 DISABLE_REGISTER=false   # set true to lock registration after first user
 ```
 
+`go run . serve` also seeds a local user `dev@example.com` / `devdevdev` unless `DEV_SEED=false`. Override with `DEV_SEED_EMAIL` and `DEV_SEED_PASSWORD`. The seed is skipped for compiled binaries.
+
 ## Patterns & Conventions
 
 ### Module path
@@ -74,6 +76,7 @@ Field naming convention: `lowerCamelCase` — matches the JavaScript client.
 
 - Loaded from environment via `config/config.go`
 - Access config in `main.go` and pass to hooks/routes via constructors — never read `os.Getenv` outside `config/`
+- Local seed credentials (`DEV_SEED`, `DEV_SEED_EMAIL`, `DEV_SEED_PASSWORD`) are also loaded there; `hooks.SeedDevUser` runs on serve only under `go run`
 
 ### Import / Export
 

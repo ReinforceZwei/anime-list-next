@@ -6,19 +6,27 @@ import (
 )
 
 type UsersHooks struct {
-	disableRegister bool
+	disableRegister   bool
+	allowDevSeedEmail string
 }
 
-func NewUsersHooks(disableRegister bool) *UsersHooks {
-	return &UsersHooks{disableRegister: disableRegister}
+func NewUsersHooks(disableRegister bool, allowDevSeedEmail string) *UsersHooks {
+	return &UsersHooks{
+		disableRegister:   disableRegister,
+		allowDevSeedEmail: allowDevSeedEmail,
+	}
 }
 
 // Register binds user-related hooks to the app.
 // When registration is disabled, it only allows the first user to be created
 // and rejects any subsequent registration attempts.
+// The local go-run seed user is exempt so DISABLE_REGISTER does not block it.
 func (h *UsersHooks) Register(app core.App) {
 	app.OnRecordCreate("users").BindFunc(func(e *core.RecordEvent) error {
 		if !h.disableRegister {
+			return e.Next()
+		}
+		if h.allowDevSeedEmail != "" && e.Record.Email() == h.allowDevSeedEmail {
 			return e.Next()
 		}
 

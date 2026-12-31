@@ -50,6 +50,11 @@ async function startApp() {
   if (await applyPendingServiceWorkerUpdate()) return
   if (rootElement.innerHTML) return
 
+  if (import.meta.env.DEV) {
+    const { maybeDevAutoLogin } = await import('@/lib/devAuth')
+    await maybeDevAutoLogin()
+  }
+
   const root = ReactDOM.createRoot(rootElement, {
     onUncaughtError: reactErrorHandler(),
     onCaughtError: reactErrorHandler(),

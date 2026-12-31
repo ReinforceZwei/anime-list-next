@@ -102,6 +102,9 @@ Creating a superuser is optional for normal app use — it's only needed if you 
 | `TMDB_API_KEY` | Yes | — | TMDb v3 API key (backend-only, never exposed to clients) |
 | `DISABLE_REGISTER` | No | `false` | When `true`, blocks new registrations once the first user exists |
 | `PB_PORT` | No | `8090` | Port the server listens on |
+| `DEV_SEED` | No | `true` | `go run` only. Set `false` to skip creating the local `dev@example.com` user |
+| `DEV_SEED_EMAIL` | No | `dev@example.com` | Local seed user email (`go run` only) |
+| `DEV_SEED_PASSWORD` | No | `devdevdev` | Local seed user password (`go run` only) |
 
 ## Development
 
@@ -118,6 +121,8 @@ cd client
 npm install
 npm run dev
 ```
+
+`go run . serve` seeds `dev@example.com` / `devdevdev`. The Vite dev server auto-login uses that account when talking to localhost PocketBase. Set `VITE_DEV_AUTOLOGIN=false` in `client/.env.local` to test the login page.
 
 ## Data sources
 
